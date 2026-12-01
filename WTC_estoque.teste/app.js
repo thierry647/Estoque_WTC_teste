@@ -848,9 +848,31 @@ function transferItemToFolder(item, destination, notes = '') {
   return { event, oldFolderId, oldStatuses, destination };
 }
 
-function printLabels(item) {
+let activeQr = { itemId: '', code: '' };
+
+function createQrSvg(value) {
+  const qr = qrcode(0, 'M');
+  qr.addData(value);
+  qr.make();
+  return qr.createSvgTag({ cellSize: 5, margin: 4, scalable: true });
+}
+
+function openQrPreview(item, code) {
   const folder = db.folders.find((entry) => entry.id === item.folderId);
-  $('#printArea').innerHTML = `<div class="print-labels">${item.codes.map((code) => `<div class="print-label"><div class="print-label-name">${esc(item.name)}</div><div class="print-label-code">${esc(code)}</div><div class="print-label-folder">${esc(folder?.name || 'Geral')}</div></div>`).join('')}</div>`;
+  activeQr = { itemId: item.id, code };
+  $('#qrSubtitle').textContent = `${item.name} · ${folder?.name || 'Geral'}`;
+  $('#qrPreview').innerHTML = createQrSvg(code);
+  $('#qrCodeText').textContent = code;
+  $('#qrCodeState').textContent = item.conditions?.[code] || 'Bom';
+  $('#qrDialog').showModal();
+}
+
+function printQrCode() {
+  const item = db.items.find((entry) => entry.id === activeQr.itemId);
+  if (!item || !item.codes.includes(activeQr.code)) return;
+  const folder = db.folders.find((entry) => entry.id === item.folderId);
+  const state = item.conditions?.[activeQr.code] || 'Bom';
+  $('#printArea').innerHTML = `<div class="qr-print-label"><div class="qr-print-name">${esc(item.name)}</div>${createQrSvg(activeQr.code)}<div class="qr-print-code">${esc(activeQr.code)}</div><div class="qr-print-meta">${esc(folder?.name || 'Geral')} · ${esc(state)}</div></div>`;
   window.print();
 }
 
@@ -963,7 +985,7 @@ function renderCodePage() {
   const start = codePage * CODE_PAGE_SIZE;
   $('#codeList').innerHTML = item.codes.slice(start, start + CODE_PAGE_SIZE).map((code) => {
     const state = item.conditions?.[code] || 'Bom';
-    return `<div class="code-unit-row"><div class="code-chip">${esc(code)}</div><div><div class="condition-label">Estado da unidade</div><select class="condition-input" aria-label="Estado de ${esc(code)}" data-condition-item="${esc(item.id)}" data-condition-code="${esc(code)}">${statuses.map((status) => `<option value="${esc(status)}" ${state === status ? 'selected' : ''}>${esc(status)}</option>`).join('')}</select></div></div>`;
+    return '<div class="code-unit-row"><div class="code-unit-code"><div class="code-chip">' + esc(code) + '</div><button type="button" class="btn" data-show-qr="' + esc(code) + '">Ver QR Code</button></div><div><div class="condition-label">Estado da unidade</div><select class="condition-input" aria-label="Estado de ' + esc(code) + '" data-condition-item="' + esc(item.id) + '" data-condition-code="' + esc(code) + '">' + statuses.map((status) => '<option value="' + esc(status) + '" ' + (state === status ? 'selected' : '') + '>' + esc(status) + '</option>').join('') + '</select></div></div>';
   }).join('');
   $('#codesPage').textContent = `Página ${codePage + 1} de ${pageCount}`;
   $('#codesPrev').disabled = codePage === 0;
@@ -1185,9 +1207,10 @@ document.body.addEventListener('click', async (event) => {
     $('#codesDialog').showModal();
     return;
   }
-  if (event.target.closest('[data-print]')) {
+  const showQrButton = event.target.closest('[data-show-qr]');
+  if (showQrButton) {
     const item = db.items.find((entry) => entry.id === $('#codesDialog').dataset.itemId);
-    if (item) printLabels(item);
+    if (item) openQrPreview(item, showQrButton.dataset.showQr);
     return;
   }
   const moveButton = event.target.closest('[data-move]');
@@ -1206,6 +1229,8 @@ document.body.addEventListener('click', async (event) => {
     } else db.items.splice(index, 0, item);
   }
 });
+
+$('#printQrBtn').addEventListener('click', printQrCode);
 
 async function saveConditionInput(input) {
   const item = db.items.find((entry) => entry.id === input.dataset.conditionItem);

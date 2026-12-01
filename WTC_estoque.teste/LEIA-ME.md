@@ -17,7 +17,7 @@ O servidor fica apenas no seu computador. Não é necessário instalar pacotes n
 1. Clique em **Criar pasta** para separar os itens, por exemplo: Ferramentas, Cozinha ou Eletrônicos.
 2. Clique em **Adicionar item**, informe o nome, a quantidade e a pasta. Esse cadastro inicial também aparece como uma entrada no histórico.
 3. O sistema sugere um prefixo com base nas consoantes do nome. Para “Faca”, sugere `Fc`. Você pode editar o prefixo antes de salvar.
-4. Clique em **Códigos e estado** para consultar os códigos de cada unidade ou imprimir etiquetas. Para 7 facas com prefixo `Fc`, a sequência será `Fc0001` a `Fc0007`.
+4. Clique em **Códigos e estado** para consultar os códigos de cada unidade, visualizar o QR Code individual ou imprimir uma etiqueta por QR Code. Para 7 facas com prefixo `Fc`, a sequência será `Fc0001` a `Fc0007`.
 5. Use **Entrada / Saída** para registrar reposições e transferir itens. Uma entrada cria novos códigos na pasta atual. Uma saída transfere todas as unidades do item para outra pasta existente, preservando seus códigos e registrando a saída e a entrada no histórico. Se ainda não houver pasta de destino, crie uma para continuar.
 6. Em **Códigos e estado**, cada código tem um estado individual. Adicione estados personalizados para a pasta, como `Quebrado` ou `Enferrujado`, e escolha o estado de cada unidade. A lista é independente por pasta.
 7. Marque os itens e use **Mover para uma pasta** para transferir vários cadastros. Os códigos e estados acompanham os itens, e cada transferência fica registrada no histórico.
